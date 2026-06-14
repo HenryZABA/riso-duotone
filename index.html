@@ -3,12 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Duotone Riso — 双色叠印海报滤镜</title>
+<title>Color Halftone — 全彩网点 · 保留色块</title>
 <style>
   :root{
     --bg:#0c0c0e; --surface:#161619; --surface2:#1f1f24; --border:#2a2a31;
     --text:#eceae5; --text2:#8e8d89; --text3:#5a5a57;
-    --pink:#ED2A8C; --blue:#1E7FC9;
     --radius:10px; --radius-sm:6px;
     --font:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',system-ui,sans-serif;
   }
@@ -29,7 +28,7 @@
   /* Upload */
   .upload{border:2px dashed var(--border);border-radius:var(--radius);padding:64px 20px;
     text-align:center;cursor:pointer;background:var(--surface);transition:border-color .2s,background .2s;}
-  .upload:hover,.upload.over{border-color:var(--pink);background:#1c1c22;}
+  .upload:hover,.upload.over{border-color:#00AEEF;background:#1c1c22;}
   .upload .ic{font-size:42px;margin-bottom:8px;}
   .upload p{color:var(--text2);font-size:13px;margin-top:4px;}
   .upload input{display:none;}
@@ -39,17 +38,12 @@
     background:#000;box-shadow:0 6px 40px rgba(0,0,0,.55);}
   .stage.on{display:flex;justify-content:center;}
   .stage canvas{display:block;max-width:100%;max-height:68vh;width:auto;height:auto;}
-  .stage .badge{position:absolute;left:12px;top:10px;font-size:11px;font-weight:700;
-    letter-spacing:.08em;color:rgba(255,255,255,.85);text-shadow:0 1px 6px rgba(0,0,0,.7);
-    pointer-events:none;}
   .overlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,.5);
     align-items:center;justify-content:center;z-index:5;}
   .overlay.on{display:flex;}
   .spin{width:30px;height:30px;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;
     border-radius:50%;animation:spin .6s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg);}}
-  .hint{position:absolute;right:12px;bottom:10px;font-size:11px;color:rgba(255,255,255,.6);
-    text-shadow:0 1px 4px rgba(0,0,0,.7);pointer-events:none;}
 
   /* Compare divider */
   .div-line{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.85);
@@ -60,17 +54,6 @@
   .div-knob:active{transform:scale(1.12);}
   .div-knob svg{width:16px;height:16px;color:#555;}
   .div-hit{position:absolute;top:0;bottom:0;width:30px;margin-left:-15px;z-index:4;cursor:col-resize;}
-
-  /* Presets */
-  .presets{display:none;gap:8px;flex-wrap:wrap;}
-  .presets.on{display:flex;}
-  .preset{display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:var(--radius-sm);
-    background:var(--surface);border:1.5px solid transparent;cursor:pointer;transition:.15s;}
-  .preset:hover{background:var(--surface2);border-color:var(--border);}
-  .preset.sel{border-color:rgba(255,255,255,.4);background:var(--surface2);}
-  .preset .sw{display:flex;gap:3px;}
-  .preset .sw span{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 1px 2px rgba(0,0,0,.3);}
-  .preset .nm{font-size:12px;color:var(--text2);}
 
   /* Controls */
   .panel{display:none;background:var(--surface);border:1px solid var(--border);
@@ -86,11 +69,6 @@
     border-radius:50%;background:#fff;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.4);}
   .sec{width:100%;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;
     letter-spacing:.06em;padding-top:6px;border-top:1px solid var(--border);}
-  .inks{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;width:100%;}
-  .ink-pick{display:flex;flex-direction:column;gap:5px;}
-  .ink-pick span{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.03em;}
-  .ink-pick input[type=color]{width:48px;height:32px;border:1px solid var(--border);border-radius:6px;
-    background:none;cursor:pointer;padding:2px;}
 
   /* Buttons */
   .btns{display:none;gap:10px;flex-wrap:wrap;}
@@ -116,8 +94,8 @@
 
 <div class="header">
   <div class="logo">
-    <span class="dots"><span style="background:var(--pink)"></span><span style="background:var(--blue)"></span></span>
-    Duotone Riso <span class="sub">双色叠印</span>
+    <span class="dots"><span style="background:#00AEEF"></span><span style="background:#EC008C"></span><span style="background:#FFF200"></span></span>
+    Color Halftone <span class="sub">全彩网点 · 保留色块</span>
   </div>
 </div>
 
@@ -141,27 +119,29 @@
     <div class="div-hit" id="divHit"></div>
   </div>
 
-  <div class="presets" id="presets"></div>
-
   <div class="panel" id="panel">
-    <div class="sec">油墨</div>
-    <div class="inks">
-      <div class="ink-pick">
-        <span>粉版</span>
-        <input type="color" id="inkA" value="#ED2A8C">
-      </div>
-      <div class="ink-pick">
-        <span>蓝版</span>
-        <input type="color" id="inkB" value="#1E7FC9">
-      </div>
-      <div class="grp" style="min-width:140px">
-        <label>粉墨量 <span class="v" id="vIa">100%</span></label>
-        <input type="range" id="inkAmtA" min="0" max="140" value="100">
-      </div>
-      <div class="grp" style="min-width:140px">
-        <label>蓝墨量 <span class="v" id="vIb">100%</span></label>
-        <input type="range" id="inkAmtB" min="0" max="140" value="100">
-      </div>
+    <div class="sec">影调</div>
+    <div class="grp">
+      <label>曝光 <span class="v" id="vExp">0</span></label>
+      <input type="range" id="exp" min="-50" max="50" value="0">
+    </div>
+    <div class="grp">
+      <label>对比 <span class="v" id="vCon">1.0</span></label>
+      <input type="range" id="con" min="60" max="200" value="100">
+    </div>
+    <div class="grp">
+      <label>饱和度 <span class="v" id="vSat">115%</span></label>
+      <input type="range" id="sat" min="0" max="220" value="115">
+    </div>
+
+    <div class="sec">色块</div>
+    <div class="grp">
+      <label>色块强度 <span class="v" id="vPost">30%</span></label>
+      <input type="range" id="post" min="0" max="100" value="30">
+    </div>
+    <div class="grp">
+      <label>黑版 <span class="v" id="vK">70%</span></label>
+      <input type="range" id="kAmt" min="0" max="120" value="70">
     </div>
 
     <div class="sec">网点 & 套印</div>
@@ -170,60 +150,42 @@
       <input type="range" id="dot" min="2" max="16" value="5">
     </div>
     <div class="grp">
-      <label>套印错位 <span class="v" id="vReg">3px</span></label>
-      <input type="range" id="reg" min="0" max="14" value="3">
+      <label>套印错位 <span class="v" id="vReg">2px</span></label>
+      <input type="range" id="reg" min="0" max="12" value="2">
     </div>
     <div class="grp">
       <label>网点锐度 <span class="v" id="vSharp">70%</span></label>
       <input type="range" id="sharp" min="0" max="100" value="70">
     </div>
 
-    <div class="sec">影调</div>
-    <div class="grp">
-      <label>曝光 <span class="v" id="vExp">0</span></label>
-      <input type="range" id="exp" min="-50" max="50" value="0">
-    </div>
-    <div class="grp">
-      <label>对比 <span class="v" id="vCon">1.1</span></label>
-      <input type="range" id="con" min="60" max="200" value="110">
-    </div>
-    <div class="grp">
-      <label>色彩平衡 <span class="v" id="vBal">0</span></label>
-      <input type="range" id="bal" min="-50" max="50" value="0">
-    </div>
-
     <div class="sec">纸张 & 颗粒</div>
     <div class="grp">
-      <label>纸张纹理 <span class="v" id="vPaper">35%</span></label>
-      <input type="range" id="paper" min="0" max="100" value="35">
+      <label>纸张纹理 <span class="v" id="vPaper">30%</span></label>
+      <input type="range" id="paper" min="0" max="100" value="30">
     </div>
     <div class="grp">
-      <label>颗粒 <span class="v" id="vGrain">16%</span></label>
-      <input type="range" id="grain" min="0" max="100" value="16">
+      <label>颗粒 <span class="v" id="vGrain">26%</span></label>
+      <input type="range" id="grain" min="0" max="100" value="26">
     </div>
   </div>
 
   <div class="btns" id="btns">
-    <button class="btn btn-dl" id="dl">⬇ 下载海报</button>
+    <button class="btn btn-dl" id="dl">⬇ 下载图片</button>
     <button class="btn btn-gh" id="again">🖼️ 换一张</button>
   </div>
 </div>
 
-<div class="footer">双色 Risograph 叠印 · 纯算法 · 照片不上传服务器</div>
+<div class="footer">全彩 CMYK 网点 · 保留原图色块 · 纯算法 · 照片不上传服务器</div>
 
 <script>
 // =====================================================================
-// Presets — two-ink riso palettes
+// Constants — CMYK process inks
 // =====================================================================
-const PRESETS = [
-  { name:'品红 / 蓝',   a:'#ED2A8C', b:'#1E7FC9' },
-  { name:'品红 / 青',   a:'#EC008C', b:'#00A7DE' },
-  { name:'红 / 靛蓝',   a:'#E5352B', b:'#2A3A93' },
-  { name:'橙 / 蓝',     a:'#F36F21', b:'#1E5FB4' },
-  { name:'绿 / 品红',   a:'#00A86B', b:'#E5197D' },
-  { name:'黑 / 品红',   a:'#1A1A1A', b:'#EC008C' },
-];
-
+const INK = {
+  C:[0,160,233], M:[236,0,140], Y:[255,233,0], K:[26,23,27],
+};
+// screen angles (degrees): C 15, M 75, Y 0, K 45
+const ANG = { C:15, M:75, Y:0, K:45 };
 const PAPER_RGB = [248, 245, 238];
 
 // =====================================================================
@@ -231,14 +193,11 @@ const PAPER_RGB = [248, 245, 238];
 // =====================================================================
 const S = {
   img:null, ocvs:null, ecvs:null, w:0, h:0,
-  presetIdx:0,
-  inkA:[237,42,140], inkB:[30,127,201],
-  inkAmtA:100, inkAmtB:100,
-  dot:5, reg:3, sharp:70,
-  exp:0, con:110, bal:0,
-  paper:35, grain:16,
+  exp:0, con:100, sat:115,
+  post:30, kAmt:70,
+  dot:5, reg:2, sharp:70,
+  paper:30, grain:26,
   ratio:0.5, dragging:false,
-  // caches
   mat:null, matSize:0,
   paperData:null, paperKey:'',
 };
@@ -246,8 +205,7 @@ const S = {
 const Q = id => document.getElementById(id);
 const D = {
   upload:Q('upload'), file:Q('file'), stage:Q('stage'), cvs:Q('cvs'),
-  overlay:Q('overlay'), presets:Q('presets'),
-  panel:Q('panel'), btns:Q('btns'), inkA:Q('inkA'), inkB:Q('inkB'),
+  overlay:Q('overlay'), panel:Q('panel'), btns:Q('btns'),
   divLine:Q('divLine'), divKnob:Q('divKnob'), divHit:Q('divHit'),
 };
 const ctx = D.cvs.getContext('2d');
@@ -256,21 +214,15 @@ const ctx = D.cvs.getContext('2d');
 // Helpers
 // =====================================================================
 function mod(a,b){ return ((a%b)+b)%b; }
-function hex2rgb(h){ return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]; }
 function clamp01(x){ return x<0?0:x>1?1:x; }
-
 function hash(x,y,s){
   let h=(x*374761393+y*668265263+s*1274126177)|0;
-  h=((h^(h>>>13))*1274126177)|0;
-  h=(h^(h>>>16))>>>0;
-  return h/4294967296;
+  h=((h^(h>>>13))*1274126177)|0; h=(h^(h>>>16))>>>0; return h/4294967296;
 }
 function mulberry32(a){
   return function(){ a|=0;a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);
     t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296; };
 }
-
-// Circular halftone dot matrix (distance-from-centre, 0..1)
 function makeMatrix(cs){
   const half=cs/2, arr=new Float32Array(cs*cs);
   for(let y=0;y<cs;y++)for(let x=0;x<cs;x++){
@@ -279,22 +231,15 @@ function makeMatrix(cs){
   }
   return arr;
 }
-function getMatrix(cs){
-  if(S.matSize!==cs){ S.mat=makeMatrix(cs); S.matSize=cs; }
-  return S.mat;
-}
+function getMatrix(cs){ if(S.matSize!==cs){ S.mat=makeMatrix(cs); S.matSize=cs; } return S.mat; }
 
-// =====================================================================
-// Paper texture (mottled cotton paper, cached)
-// =====================================================================
+// Paper texture
 function valueNoise(seed,gw,gh){
   const rng=mulberry32(seed), grid=new Float32Array(gw*gh);
   for(let i=0;i<grid.length;i++) grid[i]=rng();
   const sm=t=>t*t*(3-2*t);
-  return (fx,fy)=>{
-    const x0=Math.floor(fx),y0=Math.floor(fy),tx=sm(fx-x0),ty=sm(fy-y0),i=y0*gw+x0;
-    return (grid[i]*(1-tx)+grid[i+1]*tx)*(1-ty)+(grid[i+gw]*(1-tx)+grid[i+gw+1]*tx)*ty;
-  };
+  return (fx,fy)=>{ const x0=Math.floor(fx),y0=Math.floor(fy),tx=sm(fx-x0),ty=sm(fy-y0),i=y0*gw+x0;
+    return (grid[i]*(1-tx)+grid[i+1]*tx)*(1-ty)+(grid[i+gw]*(1-tx)+grid[i+gw+1]*tx)*ty; };
 }
 function getPaper(){
   const key=S.w+'x'+S.h+'_'+S.paper;
@@ -304,8 +249,7 @@ function getPaper(){
   const nA=valueNoise(0x9a17,Math.ceil(w/c1)+2,Math.ceil(h/c1)+2);
   const nB=valueNoise(0x51c3,Math.ceil(w/c2)+2,Math.ceil(h/c2)+2);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const mott=(nA(x/c1,y/c1)-.5)+ (nB(x/c2,y/c2)-.5)*.5;
-    const grain=hash(x,y,7)-.5;
+    const mott=(nA(x/c1,y/c1)-.5)+(nB(x/c2,y/c2)-.5)*.5, grain=hash(x,y,7)-.5;
     const d=(mott*12+grain*7)*amp, i=(y*w+x)*4;
     data[i]=PAPER_RGB[0]+d; data[i+1]=PAPER_RGB[1]+d*.97; data[i+2]=PAPER_RGB[2]+d*.9; data[i+3]=255;
   }
@@ -313,65 +257,63 @@ function getPaper(){
 }
 
 // =====================================================================
-// Engine — 2-colour halftone overprint
+// Engine — full-colour CMYK halftone, original colours preserved
 // =====================================================================
 function process(src,w,h,paper){
   const out=new Uint8ClampedArray(src.length);
   const cs=S.dot, mat=getMatrix(cs);
-  const inkA=S.inkA, inkB=S.inkB;
-  const ampA=S.inkAmtA/100, ampB=S.inkAmtB/100;
+  const exp=S.exp*2.55, con=S.con/100, sat=S.sat/100;
+  const kAmt=S.kAmt/100;
 
-  // screen angles: pink 75°, blue 15°
-  const aA=75*Math.PI/180, aB=15*Math.PI/180;
-  const cosA=Math.cos(aA),sinA=Math.sin(aA),cosB=Math.cos(aB),sinB=Math.sin(aB);
+  // posterize → flat colour blocks
+  const levels = S.post<=0 ? 0 : Math.round(16 - (S.post/100)*13);  // 16..3
 
-  // directional misregistration (the ghost): plates pushed opposite ways
+  const texAmt=(1-S.sharp/100)*0.45;
+  const grainAmt=S.grain/100*0.22;
+
+  // per-channel screen geometry + misregistration
   const r=S.reg;
-  const oAx=-r, oAy=-r*0.35, oBx=r*0.7, oBy=r*0.5;
-
-  const exp=S.exp*2.55, con=S.con/100, bal=S.bal/100;
-  const sharp=S.sharp/100;                       // higher = harder dot edge
-  const edge=0.5+(1-sharp)*0.5;                   // softening band (unused soft fallback)
-  const texAmt=(1-sharp)*0.45;                    // ragged-edge noise when not sharp
-  const grainAmt=S.grain/100*0.20;
-
-  const pr=paper;
+  const chans=['C','M','Y','K'].map((k,idx)=>{
+    const a=ANG[k]*Math.PI/180;
+    const dir=idx*1.6;                 // push each plate a different way
+    return { k, ink:INK[k], cos:Math.cos(a), sin:Math.sin(a),
+      ox:Math.cos(dir)*r, oy:Math.sin(dir)*r };
+  });
 
   for(let py=0;py<h;py++){
     for(let px=0;px<w;px++){
       const i=(py*w+px)*4;
-      let sr=src[i], sg=src[i+1], sb=src[i+2];
+      let R=src[i], G=src[i+1], B=src[i+2];
 
       // exposure + contrast
-      sr=(sr+exp-128)*con+128; sg=(sg+exp-128)*con+128; sb=(sb+exp-128)*con+128;
-      sr/=255; sg/=255; sb/=255;
+      R=(R+exp-128)*con+128; G=(G+exp-128)*con+128; B=(B+exp-128)*con+128;
+      // saturation
+      if(sat!==1){ const l=0.299*R+0.587*G+0.114*B; R=l+(R-l)*sat; G=l+(G-l)*sat; B=l+(B-l)*sat; }
+      R=clamp01(R/255); G=clamp01(G/255); B=clamp01(B/255);
 
-      // 2-colour separation (drop yellow): blue=1-R, pink=1-G
-      let dB=1-sr, dA=1-sg;
-      // balance shifts ink between the two plates
-      dA=clamp01(dA*(1+bal)); dB=clamp01(dB*(1-bal));
-      dA*=ampA; dB*=ampB;
+      // posterize to keep large colour blocks
+      if(levels){ const n=levels-1; R=Math.round(R*n)/n; G=Math.round(G*n)/n; B=Math.round(B*n)/n; }
 
-      let oR=pr[i]/255, oG=pr[i+1]/255, oB=pr[i+2]/255;
+      // RGB → CMYK
+      let K=1-Math.max(R,G,B);
+      let C,M,Yc;
+      if(K<1){ const inv=1/(1-K); C=(1-R-K)*inv; M=(1-G-K)*inv; Yc=(1-B-K)*inv; }
+      else { C=M=Yc=0; }
+      K*=kAmt;
+      const cov={ C, M, Y:Yc, K };
 
-      // --- plate A (pink) ---
-      if(dA>0.004){
-        const x=px+oAx, y=py+oAy;
-        const rx=x*cosA+y*sinA, ry=-x*sinA+y*cosA;
+      // composite halftone dots (multiply over paper)
+      let oR=paper[i]/255, oG=paper[i+1]/255, oB=paper[i+2]/255;
+      for(const ch of chans){
+        const d=cov[ch.k];
+        if(d<0.004) continue;
+        const x=px+ch.ox, y=py+ch.oy;
+        const rx=x*ch.cos+y*ch.sin, ry=-x*ch.sin+y*ch.cos;
         let thr=mat[(Math.floor(mod(ry,cs)))*cs+Math.floor(mod(rx,cs))];
-        if(texAmt>0) thr+=(hash(px,py,131)-.5)*texAmt;
-        if(dA>thr){ oR*=inkA[0]/255; oG*=inkA[1]/255; oB*=inkA[2]/255; }
-      }
-      // --- plate B (blue) ---
-      if(dB>0.004){
-        const x=px+oBx, y=py+oBy;
-        const rx=x*cosB+y*sinB, ry=-x*sinB+y*cosB;
-        let thr=mat[(Math.floor(mod(ry,cs)))*cs+Math.floor(mod(rx,cs))];
-        if(texAmt>0) thr+=(hash(px,py,977)-.5)*texAmt;
-        if(dB>thr){ oR*=inkB[0]/255; oG*=inkB[1]/255; oB*=inkB[2]/255; }
+        if(texAmt>0) thr+=(hash(px,py,ch.k.charCodeAt(0)*131)-.5)*texAmt;
+        if(d>thr){ oR*=ch.ink[0]/255; oG*=ch.ink[1]/255; oB*=ch.ink[2]/255; }
       }
 
-      // grain
       if(grainAmt>0){ const gn=(hash(px,py,53)-.5)*grainAmt; oR+=gn; oG+=gn; oB+=gn; }
 
       out[i]=clamp01(oR)*255; out[i+1]=clamp01(oG)*255; out[i+2]=clamp01(oB)*255; out[i+3]=255;
@@ -381,38 +323,30 @@ function process(src,w,h,paper){
 }
 
 // =====================================================================
-// Image load / run
+// Load / run / paint
 // =====================================================================
 function loadImage(file){
-  return new Promise((res,rej)=>{
-    const r=new FileReader();
+  return new Promise((res,rej)=>{ const r=new FileReader();
     r.onload=e=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error('解码失败')); im.src=e.target.result; };
-    r.onerror=()=>rej(new Error('读取失败')); r.readAsDataURL(file);
-  });
+    r.onerror=()=>rej(new Error('读取失败')); r.readAsDataURL(file); });
 }
-function sizeOf(im){
-  let w=im.naturalWidth,h=im.naturalHeight; const MAX=1800;
-  if(Math.max(w,h)>MAX){ const s=MAX/Math.max(w,h); w=Math.round(w*s); h=Math.round(h*s); }
-  return {w,h};
-}
+function sizeOf(im){ let w=im.naturalWidth,h=im.naturalHeight; const MAX=1800;
+  if(Math.max(w,h)>MAX){ const s=MAX/Math.max(w,h); w=Math.round(w*s); h=Math.round(h*s); } return {w,h}; }
+
 async function handle(im){
   const {w,h}=sizeOf(im); S.img=im; S.w=w; S.h=h;
   S.ocvs=document.createElement('canvas'); S.ocvs.width=w; S.ocvs.height=h;
   const oc=S.ocvs.getContext('2d'); oc.fillStyle='#fff'; oc.fillRect(0,0,w,h); oc.drawImage(im,0,0,w,h);
   S.ecvs=document.createElement('canvas'); S.ecvs.width=w; S.ecvs.height=h;
   D.cvs.width=w; D.cvs.height=h;
-
   D.upload.style.display='none';
-  D.stage.classList.add('on'); D.presets.classList.add('on');
-  D.panel.classList.add('on'); D.btns.classList.add('on');
-
+  D.stage.classList.add('on'); D.panel.classList.add('on'); D.btns.classList.add('on');
   await run(); paint();
 }
 async function run(){
   D.overlay.classList.add('on');
   await new Promise(r=>requestAnimationFrame(r));
-  try{
-    const raw=S.ocvs.getContext('2d').getImageData(0,0,S.w,S.h);
+  try{ const raw=S.ocvs.getContext('2d').getImageData(0,0,S.w,S.h);
     const eff=process(raw.data,S.w,S.h,getPaper());
     S.ecvs.getContext('2d').putImageData(eff,0,0);
   }catch(e){ console.error(e); alert('处理出错，试试缩小图片'); }
@@ -422,31 +356,18 @@ function paint(){
   const {w,h,ratio}=S, dx=Math.round(w*ratio);
   ctx.clearRect(0,0,w,h);
   ctx.font="bold 12px "+getComputedStyle(document.body).fontFamily;
-
-  // left — effect
-  ctx.save(); ctx.beginPath(); ctx.rect(0,0,dx,h); ctx.clip();
-  ctx.drawImage(S.ecvs,0,0);
+  ctx.save(); ctx.beginPath(); ctx.rect(0,0,dx,h); ctx.clip(); ctx.drawImage(S.ecvs,0,0);
   ctx.fillStyle='rgba(255,255,255,.85)'; ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=5;
-  ctx.fillText('RISO',12,24); ctx.shadowBlur=0; ctx.restore();
-
-  // right — original
-  ctx.save(); ctx.beginPath(); ctx.rect(dx,0,w-dx,h); ctx.clip();
-  ctx.drawImage(S.ocvs,0,0);
+  ctx.fillText('网点',12,24); ctx.shadowBlur=0; ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.rect(dx,0,w-dx,h); ctx.clip(); ctx.drawImage(S.ocvs,0,0);
   ctx.fillStyle='rgba(255,255,255,.85)'; ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=5;
   ctx.fillText('原图',dx+12,24); ctx.shadowBlur=0; ctx.restore();
-
-  // divider line on canvas
-  ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=2;
-  ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=8;
+  ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=2; ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=8;
   ctx.beginPath(); ctx.moveTo(dx,0); ctx.lineTo(dx,h); ctx.stroke(); ctx.shadowBlur=0;
-
-  // DOM positions (canvas may be letterboxed within the stage)
   const cr=D.cvs.getBoundingClientRect(), sr=D.stage.getBoundingClientRect();
-  const lpx=(cr.left-sr.left)+dx*(cr.width/w);
-  const top=cr.top-sr.top, hpx=cr.height;
+  const lpx=(cr.left-sr.left)+dx*(cr.width/w), top=cr.top-sr.top, hpx=cr.height;
   for(const el of [D.divLine,D.divHit]){ el.style.left=lpx+'px'; el.style.top=top+'px'; el.style.bottom='auto'; el.style.height=hpx+'px'; }
-  D.divKnob.style.left=lpx+'px';
-  D.divKnob.style.top=(top+hpx/2)+'px';
+  D.divKnob.style.left=lpx+'px'; D.divKnob.style.top=(top+hpx/2)+'px';
 }
 
 let timer=null;
@@ -455,43 +376,22 @@ function reprocess(){ clearTimeout(timer); timer=setTimeout(async()=>{ if(S.ecvs
 // =====================================================================
 // UI
 // =====================================================================
-function buildPresets(){
-  D.presets.innerHTML='';
-  PRESETS.forEach((p,i)=>{
-    const el=document.createElement('div');
-    el.className='preset'+(i===S.presetIdx?' sel':'');
-    el.innerHTML=`<div class="sw"><span style="background:${p.a}"></span><span style="background:${p.b}"></span></div><div class="nm">${p.name}</div>`;
-    el.onclick=()=>{
-      S.presetIdx=i; S.inkA=hex2rgb(p.a); S.inkB=hex2rgb(p.b);
-      D.inkA.value=p.a; D.inkB.value=p.b;
-      document.documentElement.style.setProperty('--pink',p.a);
-      document.documentElement.style.setProperty('--blue',p.b);
-      buildPresets(); if(S.ecvs) reprocess();
-    };
-    D.presets.appendChild(el);
-  });
-}
-
-D.inkA.oninput=()=>{ S.inkA=hex2rgb(D.inkA.value); document.documentElement.style.setProperty('--pink',D.inkA.value); reprocess(); };
-D.inkB.oninput=()=>{ S.inkB=hex2rgb(D.inkB.value); document.documentElement.style.setProperty('--blue',D.inkB.value); reprocess(); };
-
 const SLIDERS=[
-  {id:'inkAmtA',key:'inkAmtA',fmt:v=>v+'%',vid:'vIa'},
-  {id:'inkAmtB',key:'inkAmtB',fmt:v=>v+'%',vid:'vIb'},
-  {id:'dot',  key:'dot',  fmt:v=>v+'px',vid:'vDot'},
-  {id:'reg',  key:'reg',  fmt:v=>v+'px',vid:'vReg'},
-  {id:'sharp',key:'sharp',fmt:v=>v+'%', vid:'vSharp'},
   {id:'exp',  key:'exp',  fmt:v=>v,      vid:'vExp'},
   {id:'con',  key:'con',  fmt:v=>(v/100).toFixed(1),vid:'vCon'},
-  {id:'bal',  key:'bal',  fmt:v=>v,      vid:'vBal'},
-  {id:'paper',key:'paper',fmt:v=>v+'%', vid:'vPaper'},
-  {id:'grain',key:'grain',fmt:v=>v+'%', vid:'vGrain'},
+  {id:'sat',  key:'sat',  fmt:v=>v+'%',  vid:'vSat'},
+  {id:'post', key:'post', fmt:v=>v+'%',  vid:'vPost'},
+  {id:'kAmt', key:'kAmt', fmt:v=>v+'%',  vid:'vK'},
+  {id:'dot',  key:'dot',  fmt:v=>v+'px', vid:'vDot'},
+  {id:'reg',  key:'reg',  fmt:v=>v+'px', vid:'vReg'},
+  {id:'sharp',key:'sharp',fmt:v=>v+'%',  vid:'vSharp'},
+  {id:'paper',key:'paper',fmt:v=>v+'%',  vid:'vPaper'},
+  {id:'grain',key:'grain',fmt:v=>v+'%',  vid:'vGrain'},
 ];
 for(const d of SLIDERS){
   Q(d.id).oninput=()=>{ const v=parseInt(Q(d.id).value); S[d.key]=v; Q(d.vid).textContent=d.fmt(v); reprocess(); };
 }
 
-// Upload
 D.upload.onclick=()=>D.file.click();
 D.upload.ondragover=e=>{ e.preventDefault(); D.upload.classList.add('over'); };
 D.upload.ondragleave=()=>D.upload.classList.remove('over');
@@ -500,12 +400,11 @@ D.upload.ondrop=e=>{ e.preventDefault(); D.upload.classList.remove('over');
 D.file.onchange=()=>{ const f=D.file.files[0]; if(f) go(f); };
 async function go(f){ try{ const im=await loadImage(f); await handle(im); }catch(e){ alert('加载失败: '+e.message); } }
 
-// Drag compare divider
+// Drag compare
 function evX(e){ return e.touches?e.touches[0].clientX:e.clientX; }
 function dStart(e){ e.preventDefault(); S.dragging=true; D.divKnob.style.transform='scale(1.12)'; document.body.style.cursor='col-resize'; }
 function dMove(e){ if(!S.dragging)return; e.preventDefault();
-  const r=D.cvs.getBoundingClientRect();
-  S.ratio=Math.max(.02,Math.min(.98,(evX(e)-r.left)/r.width)); paint(); }
+  const r=D.cvs.getBoundingClientRect(); S.ratio=Math.max(.02,Math.min(.98,(evX(e)-r.left)/r.width)); paint(); }
 function dEnd(){ if(!S.dragging)return; S.dragging=false; D.divKnob.style.transform=''; document.body.style.cursor=''; }
 D.divHit.addEventListener('mousedown',dStart);
 D.divKnob.addEventListener('mousedown',dStart);
@@ -516,14 +415,10 @@ D.divKnob.addEventListener('touchstart',dStart,{passive:false});
 window.addEventListener('touchmove',dMove,{passive:false});
 window.addEventListener('touchend',dEnd);
 
-// Download
 Q('dl').onclick=()=>{ if(!S.ecvs)return; S.ecvs.toBlob(b=>{ const u=URL.createObjectURL(b);
-  const a=document.createElement('a'); a.href=u; a.download='duotone-riso.png'; a.click(); URL.revokeObjectURL(u); },'image/png'); };
+  const a=document.createElement('a'); a.href=u; a.download='color-halftone.png'; a.click(); URL.revokeObjectURL(u); },'image/png'); };
 Q('again').onclick=()=>D.file.click();
-
 window.addEventListener('resize',()=>{ if(S.ecvs) paint(); });
-
-buildPresets();
 </script>
 </body>
 </html>
