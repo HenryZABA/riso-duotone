@@ -134,10 +134,14 @@
       <input type="range" id="sat" min="0" max="220" value="115">
     </div>
 
-    <div class="sec">色块</div>
+    <div class="sec">色块 & 细节</div>
     <div class="grp">
-      <label>色块强度 <span class="v" id="vPost">30%</span></label>
-      <input type="range" id="post" min="0" max="100" value="30">
+      <label>细节保留 <span class="v" id="vDetail">30%</span></label>
+      <input type="range" id="detail" min="0" max="100" value="30">
+    </div>
+    <div class="grp">
+      <label>色块强度 <span class="v" id="vPost">20%</span></label>
+      <input type="range" id="post" min="0" max="100" value="20">
     </div>
     <div class="grp">
       <label>黑版 <span class="v" id="vK">70%</span></label>
@@ -164,8 +168,8 @@
       <input type="range" id="paper" min="0" max="100" value="30">
     </div>
     <div class="grp">
-      <label>颗粒 <span class="v" id="vGrain">26%</span></label>
-      <input type="range" id="grain" min="0" max="100" value="26">
+      <label>颗粒 <span class="v" id="vGrain">14%</span></label>
+      <input type="range" id="grain" min="0" max="100" value="14">
     </div>
   </div>
 
@@ -194,11 +198,10 @@ const PAPER_RGB = [248, 245, 238];
 const S = {
   img:null, ocvs:null, ecvs:null, w:0, h:0,
   exp:0, con:100, sat:115,
-  post:30, kAmt:70,
+  post:20, kAmt:70, detail:30,
   dot:5, reg:2, sharp:70,
-  paper:30, grain:26,
+  paper:30, grain:14,
   ratio:0.5, dragging:false,
-  mat:null, matSize:0,
   paperData:null, paperKey:'',
 };
 
@@ -223,16 +226,6 @@ function mulberry32(a){
   return function(){ a|=0;a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);
     t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296; };
 }
-function makeMatrix(cs){
-  const half=cs/2, arr=new Float32Array(cs*cs);
-  for(let y=0;y<cs;y++)for(let x=0;x<cs;x++){
-    const dx=(x+.5-half)/half, dy=(y+.5-half)/half;
-    arr[y*cs+x]=Math.min(1,Math.sqrt(dx*dx+dy*dy)/Math.SQRT2);
-  }
-  return arr;
-}
-function getMatrix(cs){ if(S.matSize!==cs){ S.mat=makeMatrix(cs); S.matSize=cs; } return S.mat; }
-
 // Paper texture
 function valueNoise(seed,gw,gh){
   const rng=mulberry32(seed), grid=new Float32Array(gw*gh);
@@ -261,14 +254,15 @@ function getPaper(){
 // =====================================================================
 function process(src,w,h,paper){
   const out=new Uint8ClampedArray(src.length);
-  const cs=S.dot, mat=getMatrix(cs);
+  const cs=S.dot;
   const exp=S.exp*2.55, con=S.con/100, sat=S.sat/100;
   const kAmt=S.kAmt/100;
+  const detail=S.detail/100;          // continuous-tone underlay → keeps edges/detail
 
   // posterize → flat colour blocks
   const levels = S.post<=0 ? 0 : Math.round(16 - (S.post/100)*13);  // 16..3
 
-  const texAmt=(1-S.sharp/100)*0.45;
+  const texAmt=(1-S.sharp/100)*0.35;
   const grainAmt=S.grain/100*0.22;
 
   // per-channel screen geometry + misregistration
@@ -302,17 +296,27 @@ function process(src,w,h,paper){
       K*=kAmt;
       const cov={ C, M, Y:Yc, K };
 
-      // composite halftone dots (multiply over paper)
-      let oR=paper[i]/255, oG=paper[i+1]/255, oB=paper[i+2]/255;
+      const pr0=paper[i]/255, pg0=paper[i+1]/255, pb0=paper[i+2]/255;
+      let oR=pr0, oG=pg0, oB=pb0;            // halftone (dotted) layer
+      let cR=pr0, cG=pg0, cB=pb0;            // continuous-tone layer
+
       for(const ch of chans){
         const d=cov[ch.k];
         if(d<0.004) continue;
         const x=px+ch.ox, y=py+ch.oy;
         const rx=x*ch.cos+y*ch.sin, ry=-x*ch.sin+y*ch.cos;
-        let thr=mat[(Math.floor(mod(ry,cs)))*cs+Math.floor(mod(rx,cs))];
+        // analytic round-dot spot function (no integer-grid moiré)
+        const gx=mod(rx,cs)/cs-0.5, gy=mod(ry,cs)/cs-0.5;
+        let thr=Math.min(1,Math.sqrt(gx*gx+gy*gy)*1.41421);
         if(texAmt>0) thr+=(hash(px,py,ch.k.charCodeAt(0)*131)-.5)*texAmt;
-        if(d>thr){ oR*=ch.ink[0]/255; oG*=ch.ink[1]/255; oB*=ch.ink[2]/255; }
+        const kr=ch.ink[0]/255, kg=ch.ink[1]/255, kb=ch.ink[2]/255;
+        if(d>thr){ oR*=kr; oG*=kg; oB*=kb; }
+        // continuous-tone: partial multiply proportional to coverage
+        cR*=1-d*(1-kr); cG*=1-d*(1-kg); cB*=1-d*(1-kb);
       }
+
+      // blend a little continuous tone back in so detail / edges survive
+      if(detail>0){ oR=oR*(1-detail)+cR*detail; oG=oG*(1-detail)+cG*detail; oB=oB*(1-detail)+cB*detail; }
 
       if(grainAmt>0){ const gn=(hash(px,py,53)-.5)*grainAmt; oR+=gn; oG+=gn; oB+=gn; }
 
@@ -380,6 +384,7 @@ const SLIDERS=[
   {id:'exp',  key:'exp',  fmt:v=>v,      vid:'vExp'},
   {id:'con',  key:'con',  fmt:v=>(v/100).toFixed(1),vid:'vCon'},
   {id:'sat',  key:'sat',  fmt:v=>v+'%',  vid:'vSat'},
+  {id:'detail',key:'detail',fmt:v=>v+'%', vid:'vDetail'},
   {id:'post', key:'post', fmt:v=>v+'%',  vid:'vPost'},
   {id:'kAmt', key:'kAmt', fmt:v=>v+'%',  vid:'vK'},
   {id:'dot',  key:'dot',  fmt:v=>v+'px', vid:'vDot'},
